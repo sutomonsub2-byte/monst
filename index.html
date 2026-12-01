@@ -1,48 +1,75 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>モンスト ルートガイド</title>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>モンスト ルートガイド Ver.4</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:10px;background:#111827;color:#f3f4f6;font-family:system-ui,sans-serif}main{max-width:650px;margin:auto;display:grid;gap:12px}h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 10px}.muted{color:#aab4c2;font-size:13px;line-height:1.5}.panel{background:#1f2937;border:1px solid #374151;border-radius:12px;padding:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,.filebtn{background:#273449;color:white;border:1px solid #526078;border-radius:9px;padding:10px 12px;font-size:14px}.active,.filebtn{background:#075985;border-color:#38bdf8}#imageUpload{position:absolute;width:1px;height:1px;opacity:0}canvas{width:min(100%,440px);height:auto;display:block;margin:auto;border-radius:8px;touch-action:pan-y;background:#242832}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{font-size:13px}input[type=range]{width:100%;display:block;margin-top:7px;accent-color:#38bdf8}output{color:#bae6fd}@media(max-width:430px){.controls{grid-template-columns:1fr 1fr}button,.filebtn{font-size:13px;padding:9px}}
+*{box-sizing:border-box}body{margin:0;padding:10px;background:#111827;color:#f3f4f6;font-family:system-ui,sans-serif}main{max-width:650px;margin:auto;display:grid;gap:12px}
+h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 10px}.muted{color:#aab4c2;font-size:13px;line-height:1.5}
+.panel{background:#1f2937;border:1px solid #374151;border-radius:12px;padding:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.filebtn{background:#273449;color:#fff;border:1px solid #526078;border-radius:9px;padding:10px 12px;font-size:14px;cursor:pointer}
+button.active,.filebtn{background:#075985;border-color:#38bdf8}button:disabled{opacity:.4;cursor:not-allowed}
+#imageUpload{position:absolute;width:1px;height:1px;opacity:0}canvas{width:min(100%,440px);height:auto;display:block;margin:auto;border-radius:8px;touch-action:pan-y;background:#242832}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{font-size:13px}input[type=range]{width:100%;display:block;margin-top:7px;accent-color:#38bdf8}output{color:#bae6fd}
+.modebox{padding:10px;border:1px solid #475569;border-radius:9px;background:#172033}.modebox strong{color:#7dd3fc}
+@media(max-width:430px){.controls{grid-template-columns:1fr 1fr}button,.filebtn{font-size:13px;padding:9px}}
 </style></head><body><main>
-<header><h1>モンスト ルートガイド</h1><div class="muted">1P専用｜キャラクター設置と方向設定を分離｜赤枠はスライダーで調整</div></header>
-<section class="panel"><div class="row"><input id="imageUpload" type="file" accept="image/*"><label class="filebtn" for="imageUpload">📷 スクリーンショットを選択</label><button id="clearImage">画像を解除</button></div><p id="status" class="muted">ボタンから画像を選択してください。</p></section>
-<section class="panel"><h2>ゲーム画面・軌道</h2><canvas id="cv" width="600" height="960"></canvas><p class="muted">赤枠は画面上のタッチでは動きません。下のスライダーだけで調整します。</p><div class="row"><button id="place" class="active">① キャラクター設置</button><button id="direction">② ショット方向設定</button><button id="toggle" class="active">軌道表示 ON</button><button id="clearShot">設置・方向をクリア</button></div><p id="help" class="muted">① ゲーム画面上のキャラクター位置をタップ／クリックしてください。</p></section>
+<header><h1>モンスト ルートガイド</h1><div class="muted">1P専用｜設置モードと方向モードは完全に分離</div></header>
+<section class="panel">
+<div class="row"><input id="imageUpload" type="file" accept="image/*"><label class="filebtn" for="imageUpload">📷 スクリーンショットを選択</label><button id="clearImage">画像を解除</button></div>
+<p id="status" class="muted" aria-live="polite">画像を選択してください。</p>
+</section>
+<section class="panel">
+<h2>ゲーム画面・軌道</h2><canvas id="cv" width="600" height="960"></canvas>
+<p class="muted">モードを選んでから画面を操作してください。赤枠はキャンバス上では一切操作できません。</p>
+<div class="row"><button id="place" class="active">① キャラクター設置モード</button><button id="direction">② 方向設定モード</button><button id="toggle" class="active">軌道表示 ON</button><button id="clearShot">設置・方向をクリア</button></div>
+<div class="modebox muted" id="modeHelp"><strong>現在：① キャラクター設置モード</strong><br>画面を1回タップすると、その場所に1Pを設置します。ドラッグしても方向は設定されません。</div>
+</section>
 <section class="panel"><h2>赤枠の位置・サイズ（スライダー専用）</h2><div class="controls">
 <label>横位置 <output id="ox">5%</output><input id="rx" type="range" min="0" max="90" value="5"></label>
 <label>縦位置 <output id="oy">5%</output><input id="ry" type="range" min="0" max="90" value="5"></label>
 <label>横幅 <output id="ow">90%</output><input id="rw" type="range" min="10" max="100" value="90"></label>
 <label>縦幅 <output id="oh">90%</output><input id="rh" type="range" min="10" max="100" value="90"></label></div><p><button id="resetFrame">赤枠を初期位置に戻す</button></p></section>
-<section class="panel"><h2>軌道設定</h2><label>軌道の長さ：<output id="ol">1800</output><input id="length" type="range" min="300" max="5000" step="100" value="1800"></label><p><label>反射回数上限：<output id="ob">10</output><input id="bounces" type="range" min="0" max="30" value="10"></label></p><p class="muted">敵・障害物・ギミックは反射判定に含めず、赤枠の上下左右の境界だけで反射します。</p></section>
+<section class="panel"><h2>軌道設定</h2>
+<label>軌道の長さ：<output id="ol">1800</output><input id="length" type="range" min="300" max="5000" step="100" value="1800"></label>
+<p><label>反射回数上限：<output id="ob">10</output><input id="bounces" type="range" min="0" max="30" value="10"></label></p>
+<p class="muted">敵・障害物・ギミックは反射判定に含めず、赤枠の上下左右の境界だけで反射します。</p></section>
 <section class="panel muted">反射回数：<strong id="count">0</strong>／軌道：<strong id="pathstate">未設定</strong></section>
 </main>
 <script>
 (()=>{
-const $=id=>document.getElementById(id),c=$('cv'),g=c.getContext('2d'),W=600,H=960;
-let img=null,mode='place',visible=true,drag=false,origin=null,aim=null;
-let box={x:.05,y:.05,w:.9,h:.9},length=1800,maxB=10,ir={x:0,y:0,w:W,h:H};
-function fit(){if(!img){ir={x:0,y:0,w:W,h:H};return}let s=Math.min(W/img.width,H/img.height);ir={w:img.width*s,h:img.height*s,x:(W-img.width*s)/2,y:(H-img.height*s)/2}}
-function pos(e){let r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
-function bounds(){return{l:ir.x+box.x*ir.w,t:ir.y+box.y*ir.h,r:ir.x+(box.x+box.w)*ir.w,b:ir.y+(box.y+box.h)*ir.h}}
-function calc(){if(!origin||!aim)return{p:[],n:0};let dx=aim.x-origin.x,dy=aim.y-origin.y,m=Math.hypot(dx,dy);if(m<3)return{p:[],n:0};let vx=dx/m,vy=dy/m,x=origin.x,y=origin.y,b=bounds(),left=length,n=0,p=[{x,y}];
-for(let i=0;i<maxB+1&&left>0;i++){let tx=vx>0?(b.r-x)/vx:vx<0?(b.l-x)/vx:Infinity,ty=vy>0?(b.b-y)/vy:vy<0?(b.t-y)/vy:Infinity;if(tx<0)tx=Infinity;if(ty<0)ty=Infinity;let d=Math.min(tx,ty,left);if(!Number.isFinite(d)||d<0)break;x+=vx*d;y+=vy*d;left-=d;p.push({x,y});if(left<=0)break;if(Math.abs(tx-ty)<1e-7){vx=-vx;vy=-vy;n+=2}else if(tx<ty){vx=-vx;n++}else{vy=-vy;n++}if(n>=maxB)break}return{p,n}}
-function draw(){g.clearRect(0,0,W,H);g.fillStyle='#242832';g.fillRect(0,0,W,H);if(img){fit();g.drawImage(img,ir.x,ir.y,ir.w,ir.h);g.fillStyle='#0002';g.fillRect(ir.x,ir.y,ir.w,ir.h)}else{g.fillStyle='#cbd5e1';g.font='20px sans-serif';g.textAlign='center';g.fillText('スクリーンショットをアップロード',W/2,H/2)}
-let b=bounds();g.strokeStyle='#ff3434';g.lineWidth=4;g.strokeRect(b.l,b.t,b.r-b.l,b.b-b.t);
-if(origin){g.fillStyle='#ffe600';g.strokeStyle='#111';g.lineWidth=3;g.beginPath();g.arc(origin.x,origin.y,12,0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#111';g.font='bold 12px sans-serif';g.textAlign='center';g.fillText('1P',origin.x,origin.y+4)}
-if(visible&&origin&&aim){let t=calc();if(t.p.length>1){g.save();g.strokeStyle='#00e5ff';g.lineWidth=4;g.shadowColor='#00dfff';g.shadowBlur=8;g.beginPath();g.moveTo(t.p[0].x,t.p[0].y);t.p.slice(1).forEach(q=>g.lineTo(q.x,q.y));g.stroke();g.restore();g.fillStyle='white';t.p.slice(1,-1).forEach(q=>{g.beginPath();g.arc(q.x,q.y,5,0,7);g.fill()})}$('count').textContent=t.n;$('pathstate').textContent='表示中';g.save();g.setLineDash([7,6]);g.strokeStyle='white';g.lineWidth=2;g.beginPath();g.moveTo(origin.x,origin.y);g.lineTo(aim.x,aim.y);g.stroke();g.restore()}else{$('count').textContent='0';$('pathstate').textContent=origin?'方向未設定':'未設定'}}
-function sync(){[['rx','x'],['ry','y'],['rw','w'],['rh','h']].forEach(([a,b])=>{$(a).value=Math.round(box[b]*100);$('o'+a.slice(1)).textContent=Math.round(box[b]*100)+'%'})}
-['rx','ry','rw','rh'].forEach(id=>$(id).oninput=()=>{let v=+$(id).value/100;if(id==='rx')box.x=Math.min(v,1-box.w);if(id==='ry')box.y=Math.min(v,1-box.h);if(id==='rw')box.w=Math.min(v,1-box.x);if(id==='rh')box.h=Math.min(v,1-box.y);sync();draw()});
-c.addEventListener('pointerdown',e=>{if(!img)return;e.preventDefault();let p=pos(e);if(mode==='place'){origin=p;aim=null;$('status').textContent='キャラクター位置を設置しました。次に②で方向を設定してください。';draw()}else{if(!origin){$('status').textContent='先に①でキャラクターを設置してください。';return}drag=true;aim=p;c.setPointerCapture(e.pointerId);draw()}});
-c.addEventListener('pointermove',e=>{if(drag){e.preventDefault();aim=pos(e);draw()}});
-function end(){if(drag){drag=false;$('status').textContent='ショット方向を設定しました。';draw()}}
-c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
-$('imageUpload').onchange=e=>{let f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){$('status').textContent='画像ファイルを選択してください。';return}$('status').textContent='画像を読み込み中…';let reader=new FileReader();reader.onerror=()=>$('status').textContent='読み込みに失敗しました。';reader.onload=()=>{let im=new Image();im.onload=()=>{img=im;fit();origin=aim=null;$('status').textContent='画像を読み込みました。①でキャラクターを設置してください。';draw()};im.onerror=()=>$('status').textContent='画像を開けませんでした。';im.src=reader.result};reader.readAsDataURL(f)};
-$('clearImage').onclick=()=>{img=null;origin=aim=null;$('imageUpload').value='';$('status').textContent='画像を解除しました。';draw()};
-$('place').onclick=()=>{mode='place';$('place').classList.add('active');$('direction').classList.remove('active');$('help').textContent='① キャラクター設置：ゲーム画面上のキャラクター位置をタップ／クリックしてください。'};
-$('direction').onclick=()=>{mode='direction';$('direction').classList.add('active');$('place').classList.remove('active');$('help').textContent='② ショット方向設定：設置したキャラクター位置から、進ませたい方向へドラッグしてください。'};
-$('toggle').onclick=()=>{visible=!visible;$('toggle').textContent='軌道表示 '+(visible?'ON':'OFF');$('toggle').classList.toggle('active',visible);draw()};
-$('clearShot').onclick=()=>{origin=aim=null;$('status').textContent='キャラクター位置と方向をクリアしました。';draw()};
-$('resetFrame').onclick=()=>{box={x:.05,y:.05,w:.9,h:.9};sync();draw()};
-$('length').oninput=e=>{length=+e.target.value;$('ol').textContent=length;draw()};
-$('bounces').oninput=e=>{maxB=+e.target.value;$('ob').textContent=maxB;draw()};
-sync();draw();
+const $=id=>document.getElementById(id),canvas=$('cv'),ctx=canvas.getContext('2d'),W=600,H=960;
+let img=null,mode='place',showPath=true,origin=null,aim=null,drag=null;
+let frame={x:.05,y:.05,w:.9,h:.9},maxLength=1800,maxBounces=10,ir={x:0,y:0,w:W,h:H};
+function fit(){if(!img){ir={x:0,y:0,w:W,h:H};return}const s=Math.min(W/img.width,H/img.height);ir={w:img.width*s,h:img.height*s,x:(W-img.width*s)/2,y:(H-img.height*s)/2}}
+function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+function bounds(){return{l:ir.x+frame.x*ir.w,t:ir.y+frame.y*ir.h,r:ir.x+(frame.x+frame.w)*ir.w,b:ir.y+(frame.y+frame.h)*ir.h}}
+function trajectory(){if(!origin||!aim)return{pts:[],n:0};let dx=aim.x-origin.x,dy=aim.y-origin.y,m=Math.hypot(dx,dy);if(m<3)return{pts:[],n:0};let vx=dx/m,vy=dy/m,x=origin.x,y=origin.y,b=bounds(),left=maxLength,n=0,pts=[{x,y}];for(let i=0;i<maxBounces+1&&left>0;i++){let tx=vx>0?(b.r-x)/vx:vx<0?(b.l-x)/vx:Infinity,ty=vy>0?(b.b-y)/vy:vy<0?(b.t-y)/vy:Infinity;if(tx<0)tx=Infinity;if(ty<0)ty=Infinity;let d=Math.min(tx,ty,left);if(!Number.isFinite(d)||d<0)break;x+=vx*d;y+=vy*d;left-=d;pts.push({x,y});if(left<=0)break;if(Math.abs(tx-ty)<1e-7){vx=-vx;vy=-vy;n+=2}else if(tx<ty){vx=-vx;n++}else{vy=-vy;n++}if(n>=maxBounces)break}return{pts,n}}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#242832';ctx.fillRect(0,0,W,H);if(img){fit();ctx.drawImage(img,ir.x,ir.y,ir.w,ir.h);ctx.fillStyle='#0002';ctx.fillRect(ir.x,ir.y,ir.w,ir.h)}else{ctx.fillStyle='#cbd5e1';ctx.font='20px sans-serif';ctx.textAlign='center';ctx.fillText('スクリーンショットをアップロード',W/2,H/2)}
+const b=bounds();ctx.strokeStyle='#ff3434';ctx.lineWidth=4;ctx.strokeRect(b.l,b.t,b.r-b.l,b.b-b.t);
+if(origin){ctx.fillStyle='#ffe600';ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.arc(origin.x,origin.y,12,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#111';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('1P',origin.x,origin.y+4)}
+if(showPath&&origin&&aim){const t=trajectory();if(t.pts.length>1){ctx.save();ctx.strokeStyle='#00e5ff';ctx.lineWidth=4;ctx.shadowColor='#00dfff';ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(t.pts[0].x,t.pts[0].y);t.pts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke();ctx.restore();ctx.fillStyle='white';t.pts.slice(1,-1).forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fill()})}$('count').textContent=t.n;$('pathstate').textContent='表示中';ctx.save();ctx.setLineDash([7,6]);ctx.strokeStyle='white';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(origin.x,origin.y);ctx.lineTo(aim.x,aim.y);ctx.stroke();ctx.restore()}else{$('count').textContent='0';$('pathstate').textContent=origin?(aim?'非表示':'方向未設定'):'未設定'}}
+function updateModeUI(){const isPlace=mode==='place';$('place').classList.toggle('active',isPlace);$('direction').classList.toggle('active',!isPlace);$('modeHelp').innerHTML=isPlace?'<strong>現在：① キャラクター設置モード</strong><br>画面を1回タップすると、その場所に1Pを設置します。ドラッグしても方向は設定されません。':'<strong>現在：② 方向設定モード</strong><br>①で設置した1Pからドラッグしてください。このモードでは1Pの位置は変更されません。';}
+function sync(){[['rx','x'],['ry','y'],['rw','w'],['rh','h']].forEach(([a,b])=>{$(a).value=Math.round(frame[b]*100);$('o'+a.slice(1)).textContent=Math.round(frame[b]*100)+'%'})}
+['rx','ry','rw','rh'].forEach(id=>$(id).oninput=()=>{const v=+$(id).value/100;if(id==='rx')frame.x=Math.min(v,1-frame.w);if(id==='ry')frame.y=Math.min(v,1-frame.h);if(id==='rw')frame.w=Math.min(v,1-frame.x);if(id==='rh')frame.h=Math.min(v,1-frame.y);sync();draw()});
+canvas.addEventListener('pointerdown',e=>{if(!img){$('status').textContent='先にスクリーンショットをアップロードしてください。';return}e.preventDefault();const p=point(e);
+if(mode==='place'){if(e.pointerType==='mouse'&&e.button!==0)return;origin=p;aim=null;$('status').textContent='1Pを設置しました。②方向設定モードに切り替えてください。';draw();return}
+if(!origin){$('status').textContent='先に①キャラクター設置モードで1Pを設置してください。';return}
+if(e.pointerType==='mouse'&&e.button!==0)return;drag={pointerId:e.pointerId,start:p};aim=p;canvas.setPointerCapture(e.pointerId);draw();
+});
+canvas.addEventListener('pointermove',e=>{if(!drag||drag.pointerId!==e.pointerId)return;e.preventDefault();aim=point(e);draw()});
+function finish(e){if(!drag||drag.pointerId!==e.pointerId)return;drag=null;if(aim&&origin){$('status').textContent='ショット方向を設定しました。①に戻すと1P位置を置き直せます。';draw()}}
+canvas.addEventListener('pointerup',finish);canvas.addEventListener('pointercancel',finish);
+$('place').onclick=()=>{drag=null;mode='place';updateModeUI();$('status').textContent='設置モード：画面をタップして1Pの位置を決めてください。'};
+$('direction').onclick=()=>{drag=null;mode='direction';updateModeUI();$('status').textContent=origin?'方向モード：1Pからドラッグしてください。':'先に①で1Pを設置してください。'};
+$('imageUpload').onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/')){$('status').textContent='画像ファイルを選択してください。';return}$('status').textContent='画像を読み込み中…';const reader=new FileReader();reader.onerror=()=>$('status').textContent='画像の読み込みに失敗しました。';reader.onload=()=>{const im=new Image();im.onload=()=>{img=im;fit();origin=aim=null;mode='place';updateModeUI();$('status').textContent='画像を読み込みました。①で1Pを設置してください。';draw()};im.onerror=()=>$('status').textContent='画像を開けませんでした。';im.src=reader.result};reader.readAsDataURL(f)};
+$('clearImage').onclick=()=>{img=null;origin=aim=null;drag=null;$('imageUpload').value='';$('status').textContent='画像を解除しました。';draw()};
+$('toggle').onclick=()=>{showPath=!showPath;$('toggle').textContent='軌道表示 '+(showPath?'ON':'OFF');$('toggle').classList.toggle('active',showPath);draw()};
+$('clearShot').onclick=()=>{origin=aim=null;drag=null;mode='place';updateModeUI();$('status').textContent='1P位置と方向をクリアしました。';draw()};
+$('resetFrame').onclick=()=>{frame={x:.05,y:.05,w:.9,h:.9};sync();draw()};
+$('length').oninput=e=>{maxLength=+e.target.value;$('ol').textContent=maxLength;draw()};
+$('bounces').oninput=e=>{maxBounces=+e.target.value;$('ob').textContent=maxBounces;draw()};
+sync();updateModeUI();draw();
 })();
-</script></body>
-</html>
+</script></body></html>
