@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>モンスト ルートガイド Ver.4</title>
+<title>モンスト ルートガイド Ver.5</title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:10px;background:#111827;color:#f3f4f6;font-family:system-ui,sans-serif}main{max-width:650px;margin:auto;display:grid;gap:12px}
 h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 10px}.muted{color:#aab4c2;font-size:13px;line-height:1.5}
@@ -15,7 +15,7 @@ button.active,.filebtn{background:#075985;border-color:#38bdf8}button:disabled{o
 .modebox{padding:10px;border:1px solid #475569;border-radius:9px;background:#172033}.modebox strong{color:#7dd3fc}
 @media(max-width:430px){.controls{grid-template-columns:1fr 1fr}button,.filebtn{font-size:13px;padding:9px}}
 </style></head><body><main>
-<header><h1>モンスト ルートガイド</h1><div class="muted">1P専用｜設置モードと方向モードは完全に分離</div></header>
+<header><h1>モンスト ルートガイド</h1><div class="muted">1P専用｜キャラクター位置と方向を2点タップで指定</div></header>
 <section class="panel">
 <div class="row"><input id="imageUpload" type="file" accept="image/*"><label class="filebtn" for="imageUpload">📷 スクリーンショットを選択</label><button id="clearImage">画像を解除</button></div>
 <p id="status" class="muted" aria-live="polite">画像を選択してください。</p>
@@ -24,7 +24,7 @@ button.active,.filebtn{background:#075985;border-color:#38bdf8}button:disabled{o
 <h2>ゲーム画面・軌道</h2><canvas id="cv" width="600" height="960"></canvas>
 <p class="muted">モードを選んでから画面を操作してください。赤枠はキャンバス上では一切操作できません。</p>
 <div class="row"><button id="place" class="active">① キャラクター設置モード</button><button id="direction">② 方向設定モード</button><button id="toggle" class="active">軌道表示 ON</button><button id="clearShot">設置・方向をクリア</button></div>
-<div class="modebox muted" id="modeHelp"><strong>現在：① キャラクター設置モード</strong><br>画面を1回タップすると、その場所に1Pを設置します。ドラッグしても方向は設定されません。</div>
+<div class="modebox muted" id="modeHelp"><strong>現在：① キャラクター設置モード</strong><br>画面を1回タップして、1Pの位置（始点）を決定します。</div>
 </section>
 <section class="panel"><h2>赤枠の位置・サイズ（スライダー専用）</h2><div class="controls">
 <label>横位置 <output id="ox">5%</output><input id="rx" type="range" min="0" max="90" value="5"></label>
@@ -49,20 +49,29 @@ function trajectory(){if(!origin||!aim)return{pts:[],n:0};let dx=aim.x-origin.x,
 function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#242832';ctx.fillRect(0,0,W,H);if(img){fit();ctx.drawImage(img,ir.x,ir.y,ir.w,ir.h);ctx.fillStyle='#0002';ctx.fillRect(ir.x,ir.y,ir.w,ir.h)}else{ctx.fillStyle='#cbd5e1';ctx.font='20px sans-serif';ctx.textAlign='center';ctx.fillText('スクリーンショットをアップロード',W/2,H/2)}
 const b=bounds();ctx.strokeStyle='#ff3434';ctx.lineWidth=4;ctx.strokeRect(b.l,b.t,b.r-b.l,b.b-b.t);
 if(origin){ctx.fillStyle='#ffe600';ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.arc(origin.x,origin.y,12,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#111';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('1P',origin.x,origin.y+4)}
+if(aim){ctx.fillStyle='#34d399';ctx.strokeStyle='#064e3b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(aim.x,aim.y,10,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#ecfdf5';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('方向',aim.x,aim.y-17)}
 if(showPath&&origin&&aim){const t=trajectory();if(t.pts.length>1){ctx.save();ctx.strokeStyle='#00e5ff';ctx.lineWidth=4;ctx.shadowColor='#00dfff';ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(t.pts[0].x,t.pts[0].y);t.pts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke();ctx.restore();ctx.fillStyle='white';t.pts.slice(1,-1).forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fill()})}$('count').textContent=t.n;$('pathstate').textContent='表示中';ctx.save();ctx.setLineDash([7,6]);ctx.strokeStyle='white';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(origin.x,origin.y);ctx.lineTo(aim.x,aim.y);ctx.stroke();ctx.restore()}else{$('count').textContent='0';$('pathstate').textContent=origin?(aim?'非表示':'方向未設定'):'未設定'}}
-function updateModeUI(){const isPlace=mode==='place';$('place').classList.toggle('active',isPlace);$('direction').classList.toggle('active',!isPlace);$('modeHelp').innerHTML=isPlace?'<strong>現在：① キャラクター設置モード</strong><br>画面を1回タップすると、その場所に1Pを設置します。ドラッグしても方向は設定されません。':'<strong>現在：② 方向設定モード</strong><br>①で設置した1Pからドラッグしてください。このモードでは1Pの位置は変更されません。';}
+function updateModeUI(){const isPlace=mode==='place';$('place').classList.toggle('active',isPlace);$('direction').classList.toggle('active',!isPlace);$('modeHelp').innerHTML=isPlace?'<strong>現在：① キャラクター設置モード</strong><br>画面を1回タップして、1Pの位置（始点）を決定します。':'<strong>現在：② 方向設定モード</strong><br>打ち出したい方向の位置（終点）を1回タップしてください。1Pの位置は変更されません。';}
 function sync(){[['rx','x'],['ry','y'],['rw','w'],['rh','h']].forEach(([a,b])=>{$(a).value=Math.round(frame[b]*100);$('o'+a.slice(1)).textContent=Math.round(frame[b]*100)+'%'})}
 ['rx','ry','rw','rh'].forEach(id=>$(id).oninput=()=>{const v=+$(id).value/100;if(id==='rx')frame.x=Math.min(v,1-frame.w);if(id==='ry')frame.y=Math.min(v,1-frame.h);if(id==='rw')frame.w=Math.min(v,1-frame.x);if(id==='rh')frame.h=Math.min(v,1-frame.y);sync();draw()});
-canvas.addEventListener('pointerdown',e=>{if(!img){$('status').textContent='先にスクリーンショットをアップロードしてください。';return}e.preventDefault();const p=point(e);
-if(mode==='place'){if(e.pointerType==='mouse'&&e.button!==0)return;origin=p;aim=null;$('status').textContent='1Pを設置しました。②方向設定モードに切り替えてください。';draw();return}
-if(!origin){$('status').textContent='先に①キャラクター設置モードで1Pを設置してください。';return}
-if(e.pointerType==='mouse'&&e.button!==0)return;drag={pointerId:e.pointerId,start:p};aim=p;canvas.setPointerCapture(e.pointerId);draw();
+canvas.addEventListener('pointerdown',e=>{
+if(!img){$('status').textContent='先にスクリーンショットをアップロードしてください。';return}
+if(e.pointerType==='mouse'&&e.button!==0)return;
+e.preventDefault();
+const p=point(e);
+if(mode==='place'){
+origin=p;aim=null;
+$('status').textContent='1Pの位置を決定しました。②方向設定モードで方向の点をタップしてください。';
+draw();return;
+}
+if(!origin){
+$('status').textContent='先に①キャラクター設置モードで1Pの位置を決定してください。';
+return;
+}
+aim=p;
+$('status').textContent='打ち出す方向の点を決定しました。別の点をタップすると方向を変更できます。';
+draw();
 });
-canvas.addEventListener('pointermove',e=>{if(!drag||drag.pointerId!==e.pointerId)return;e.preventDefault();aim=point(e);draw()});
-function finish(e){if(!drag||drag.pointerId!==e.pointerId)return;drag=null;if(aim&&origin){$('status').textContent='ショット方向を設定しました。①に戻すと1P位置を置き直せます。';draw()}}
-canvas.addEventListener('pointerup',finish);canvas.addEventListener('pointercancel',finish);
-$('place').onclick=()=>{drag=null;mode='place';updateModeUI();$('status').textContent='設置モード：画面をタップして1Pの位置を決めてください。'};
-$('direction').onclick=()=>{drag=null;mode='direction';updateModeUI();$('status').textContent=origin?'方向モード：1Pからドラッグしてください。':'先に①で1Pを設置してください。'};
 $('imageUpload').onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/')){$('status').textContent='画像ファイルを選択してください。';return}$('status').textContent='画像を読み込み中…';const reader=new FileReader();reader.onerror=()=>$('status').textContent='画像の読み込みに失敗しました。';reader.onload=()=>{const im=new Image();im.onload=()=>{img=im;fit();origin=aim=null;mode='place';updateModeUI();$('status').textContent='画像を読み込みました。①で1Pを設置してください。';draw()};im.onerror=()=>$('status').textContent='画像を開けませんでした。';im.src=reader.result};reader.readAsDataURL(f)};
 $('clearImage').onclick=()=>{img=null;origin=aim=null;drag=null;$('imageUpload').value='';$('status').textContent='画像を解除しました。';draw()};
 $('toggle').onclick=()=>{showPath=!showPath;$('toggle').textContent='軌道表示 '+(showPath?'ON':'OFF');$('toggle').classList.toggle('active',showPath);draw()};
